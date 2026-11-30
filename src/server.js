@@ -1,6 +1,6 @@
 import express from 'express';
 import pacote from '../package.json' with { type: 'json' };
-import { listarLutadores } from './lutadores.js';
+import lutadoresRouter, {lutadores} from './routes/lutadores.js';
 
 const app = express();
 const PORTA = 3000;
@@ -11,51 +11,10 @@ app.get('/', (req, res) => {
   res.send(`Nossa Home Page: ${pacote.name} ${pacote.version}`);
 });
 
-// Rota lutadores
-app.get('/lutadores', async (req, res) => {
-  try {
-    const lutadores = await listarLutadores();
-    const { poderMin } = req.query;
+app.use('/lutadores', lutadoresRouter);
 
-    if (poderMin === undefined) {
-      return res.json(lutadores);
-    }
 
-    const minimo = Number(poderMin);
-    res.json(
-      lutadores.filter((lutador) => {
-        return lutador.nivel_poder >= minimo;
-      }),
-    );
-  } catch (erro) {
-    console.error(`Falha ${erro.message}`);
-    res.status(500).json({ erro: 'Erro de Oém Undo' });
-  }
-});
 
-// Rota de campeão
-app.get('/lutadores/campeao', async (req, res) => {
-  const lutadores = await listarLutadores();
-  const campeao = lutadores.reduce((atual, lutador) => {
-    return lutador.nivel_poder > atual.nivel_poder ? lutador : atual;
-  });
-  res.json(campeao);
-});
-
-// lutadores/id
-app.get('/lutadores/:id', async (req, res) => {
-  const lutadores = await listarLutadores();
-  const id = Number(req.params.id);
-  const lutador = lutadores.find((item) => {
-    return item.id === id;
-  });
-
-  if (!lutador) {
-    return res.status(404).json({ erro: 'Lutador não encontrado' });
-  }
-
-  res.json(lutador);
-});
 
 // Rota de post
 app.post('/previsoes', async (req, res) => {
